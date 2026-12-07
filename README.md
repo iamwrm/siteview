@@ -2,6 +2,8 @@
 
 A browser-only GitHub file viewer inspired by raw.githack. Paste a GitHub URL, optionally supply a personal access token, and preview the file with its relative CSS, images and JavaScript. Markdown files render as formatted pages. No backend, runtime dependencies, build step, analytics, or third-party preview service.
 
+**Live app:** [https://iamwrm.github.io/siteview/](https://iamwrm.github.io/siteview/)
+
 ## Run
 
 Serve this directory over HTTP. Opening index.html with file:// will not work with ES modules.
