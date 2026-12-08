@@ -101,7 +101,15 @@ function bridge(base, token) {
     const link = e.target.closest?.("a[href]");
     if (!link || e.defaultPrevented) return;
     const href = link.getAttribute("href");
-    if (!href || href[0] === "#") return;
+    if (!href) return;
+    if (href[0] === "#") {
+      e.preventDefault();
+      let id = href.slice(1);
+      try { id = decodeURIComponent(id); } catch {}
+      const target = id ? document.getElementById(id) || document.getElementsByName(id)[0] : document.documentElement;
+      target?.scrollIntoView();
+      return;
+    }
     const url = new URL(href, base);
     e.preventDefault();
     if (url.origin === baseOrigin) {
