@@ -69,6 +69,7 @@ test("resource paths resolve relative to current file or repository root", () =>
 test("MIME and edits", () => {
   assert.equal(mime("app.MJS"), "text/javascript");
   assert.equal(mime("image.svg"), "image/svg+xml");
+  assert.equal(mime("demo.typ"), "text/typst");
   assert.equal(mime("unknown.bin"), "application/octet-stream");
   assert.equal(applyEdits("abcdef", [{ start: 1, end: 2, value: "BB" }, { start: 4, end: 6, value: "Z" }]), "aBBcdZ");
 });

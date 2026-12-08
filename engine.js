@@ -6,9 +6,10 @@ const CLEAN = /^[\w./~-]+$/, NAME = /^[\w.-]+$/, SKIP = /^(?:https?:|data:|blob:
 const enc = (p) => (CLEAN.test(p) ? p : p.split("/").map(encodeURIComponent).join("/"));
 const TYPES = {
   html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json",
-  md: "text/markdown", markdown: "text/markdown", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
-  gif: "image/gif", webp: "image/webp", avif: "image/avif", ico: "image/x-icon", txt: "text/plain", wasm: "application/wasm",
-  woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", pdf: "application/pdf", xml: "application/xml",
+  md: "text/markdown", markdown: "text/markdown", typ: "text/typst", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg",
+  jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", ico: "image/x-icon", txt: "text/plain",
+  wasm: "application/wasm", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", mp4: "video/mp4", webm: "video/webm",
+  mp3: "audio/mpeg", pdf: "application/pdf", xml: "application/xml",
 };
 
 // --- URL, Path & MIME Helpers ---
@@ -60,7 +61,7 @@ export function applyEdits(source, edits) {
 // --- GitHub API Client ---
 
 const API = "https://api.github.com", MAX_FILE = 8 << 20, MAX_TOTAL = 40 << 20, MAX_FILES = 200;
-const DISC = new Set(["text/html", "text/css", "text/javascript", "text/markdown"]);
+const DISC = new Set(["text/html", "text/css", "text/javascript", "text/markdown", "text/typst"]);
 const httpErr = (msg, status) => Object.assign(new Error(msg), { status });
 
 export class GitHub {
@@ -232,6 +233,48 @@ export function renderMarkdown(source, hooks) {
 }
 export const MARKDOWN_STYLE = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:32px 24px 64px;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1f2328;background:#fff}.markdown-body{max-width:840px;margin:0 auto;overflow-wrap:break-word}h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.6em 0 .6em;font-weight:600}h1,h2{border-bottom:1px solid #d8dee4;padding-bottom:.3em}h1{font-size:2em}h2{font-size:1.5em}h3{font-size:1.25em}h4{font-size:1em}h5{font-size:.875em}h6{font-size:.85em;color:#656d76}p,ul,ol,blockquote,table,pre{margin:0 0 1em}ul,ol{padding-left:2em}li+li{margin-top:.25em}li>ul,li>ol{margin:.25em 0 0}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}img{max-width:100%;height:auto}code{font:85% ui-monospace,SFMono-Regular,Consolas,monospace;background:#eff1f3;border-radius:4px;padding:.15em .35em}pre{background:#f6f8fa;border-radius:6px;padding:14px 16px;overflow:auto}pre code{background:none;padding:0;font-size:85%;line-height:1.5}blockquote{border-left:4px solid #d0d7de;color:#57606a;margin-left:0;padding:0 1em}table{border-collapse:collapse;display:block;overflow:auto}th,td{border:1px solid #d0d7de;padding:6px 12px}th{background:#f6f8fa;font-weight:600}hr{border:0;border-top:1px solid #d8dee4;margin:1.6em 0}input[type=checkbox]{margin:0 .35em 0 0;vertical-align:middle}del{color:#656d76}`;
 
+// --- Lazy Typst WASM Compiler (Loaded On-Demand Only for .typ Files) ---
+
+const TYPST_CDN = "https://cdn.jsdelivr.net/npm/typst-wasm@1.0.0";
+let typstRuntime;
+function loadTypst() {
+  return (typstRuntime ??= (async () => {
+    const mod = await import(`${TYPST_CDN}/+esm`);
+    if (!mod.supportsJspiBackend()) throw new Error("Typst preview requires WebAssembly JSPI support in this browser.");
+    const load = (n) => WebAssembly.compileStreaming(fetch(`${TYPST_CDN}/dist/engine/${n}`, { credentials: "omit", referrerPolicy: "no-referrer" }));
+    return {
+      create: mod.createTypstCompiler,
+      coreModules: { "engine.core.wasm": load("engine.core.wasm"), "engine.core2.wasm": load("engine.core2.wasm"), "engine.core3.wasm": load("engine.core3.wasm") },
+    };
+  })().catch((e) => { typstRuntime = null; throw e; }));
+}
+
+export async function compileTypst(source, path, loadFile) {
+  const { create, coreModules } = await loadTypst();
+  const main = path.replace(/^\/+/, "");
+  const compiler = await create({
+    backend: "jspi",
+    coreModules,
+    fileLoaders: [async ({ path: p, kind }) => {
+      if (kind !== "project") return null;
+      const clean = p.replace(/^\/+/, "");
+      if (clean === main) return { data: ENC.encode(source), mediaType: "text/typst" };
+      const f = await loadFile(clean);
+      return { data: f.bytes, mediaType: f.type };
+    }],
+  });
+  try {
+    await compiler.addSource(main, source);
+    const res = await compiler.compile({ format: "html", main });
+    return res.output;
+  } catch (e) {
+    const msg = e?.diagnostics?.[0]?.message || e?.message || "Typst compilation failed.";
+    throw new Error(`Typst compile error: ${msg}`);
+  } finally {
+    await compiler.dispose().catch(() => {});
+  }
+}
+
 // --- Sandbox Bridge & Preview Builder ---
 
 const toB64 = (b) => { if (b.toBase64) return b.toBase64(); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
@@ -346,10 +389,14 @@ export class Preview {
       const body = this.urls.length ? html.replace(/__SVT(\d+)__/g, (_, i) => this.urls[+i]) : html;
       return this.finish(`<!doctype html><html><head><title>${escapeHTML(title || path)}</title><style>${MARKDOWN_STYLE}</style></head><body><article class="markdown-body">${body}</article></body></html>`, path);
     }
+    if (file.type === "text/typst") return this.rewriteHTML(await compileTypst(text(file), path, (p) => this.github.file(p)), path);
     if (file.type !== "text/html") {
       const body = file.type.startsWith("image/") ? `<img src="${dataURL(file.bytes, file.type)}" alt="${escapeHTML(path)}" style="max-width:100%">` : `<pre style="white-space:pre-wrap;overflow-wrap:anywhere;padding:24px">${escapeHTML(text(file))}</pre>`;
       return this.finish(`<!doctype html><html><head><title>${escapeHTML(path)}</title></head><body>${body}</body></html>`, path);
     }
+    return this.rewriteHTML(text(file), path);
+  }
+  async rewriteHTML(source, path) {
     const modRefs = [];
     const rw = (s, asset, href) => s.replace(ATTR_VAL, (m, k, d, q, u) => {
       const kl = k.toLowerCase(), v = d ?? q ?? u;
@@ -359,7 +406,7 @@ export class Preview {
       if ((asset && (kl === "src" || kl === "poster" || kl === "href")) || (href && kl === "href")) { const r = this.asset(v, path); return r === v ? m : `${k}="${r}"`; }
       return m;
     });
-    const rewritten = text(file).replace(HTML_TOK, (raw, scA, scB, stA, stB, blkT, blkA, tag, attrStr) => {
+    const rewritten = source.replace(HTML_TOK, (raw, scA, scB, stA, stB, blkT, blkA, tag, attrStr) => {
       if (raw[1] === "!") return raw;
       if (scB !== undefined) {
         const cleanA = scA.replace(/\s*\bintegrity\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi, ""), type = (getAttr(cleanA, "type") || "").toLowerCase();

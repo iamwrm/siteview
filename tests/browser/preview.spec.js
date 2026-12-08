@@ -30,6 +30,9 @@ const files = {
   "docs/README.md": `# Project docs\n\nIntro with **bold** and \`code\`.\n\n![logo](./logo.svg)\n\n\`\`\`js\nconst answer = 42;\n\`\`\`\n\n| name | value |\n| --- | ---: |\n| one | 1 |\n\n- [x] shipped\n- [ ] pending\n\nRead [the guide](./guide.md).\n\n<script>document.body.dataset.pwned = 'md'</script>`,
   "docs/logo.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><circle cx="6" cy="6" r="6" fill="green"/></svg>',
   "docs/guide.md": "# Guide\n\nBack to [README](./README.md).",
+  "typst/demo.typ": `#set heading(numbering: "1.1")\n#context if target() == "html" { html.elem("script", attrs: (src: "copy.js", defer: "")) }\n= Typst Demo\n#outline(title: [Contents])\n#include "part.typ"\n\`\`\`python\nprint("hi")\n\`\`\``,
+  "typst/part.typ": "== Included Section\n\nHello from included Typst.",
+  "typst/copy.js": `document.body.dataset.typstScript = "loaded";`,
 };
 
 async function mockGitHub(page, options = {}) {
@@ -390,6 +393,18 @@ test("a remembered token survives reloads until cleared or unchecked", async ({ 
   await page.reload();
   await expect(token).toHaveAttribute("data-token", "false");
   expect(await page.evaluate(() => localStorage.getItem("siteview:token"))).toBeNull();
+});
+
+test("typst files compile to HTML on demand with relative includes and scripts", async ({ page }) => {
+  await mockGitHub(page);
+  await start(page, "", "https://github.com/alice/private/blob/main/typst/demo.typ");
+  const frame = frameOf(page);
+  await expect(frame.locator("h2#loc-1")).toContainText("1 Typst Demo", { timeout: 15000 });
+  await expect(frame.locator('nav[role="doc-toc"]')).toContainText("Contents");
+  await expect(frame.locator("h3#loc-2")).toContainText("1.1 Included Section");
+  await expect(frame.locator("body")).toContainText("Hello from included Typst.");
+  await expect(frame.locator('pre code[data-lang="python"]')).toContainText('print("hi")');
+  await expect(frame.locator("body")).toHaveAttribute("data-typst-script", "loaded");
 });
 
 test("keyboard: slash focuses the URL field and Escape cancels loading", async ({ page }) => {
