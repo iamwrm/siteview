@@ -1,6 +1,6 @@
-import { parseGitHubURL, sourceURL, shareURL } from "./core.js?v=12";
-import { GitHub } from "./github.js?v=12";
-import { Preview } from "./preview.js?v=12";
+import { parseGitHubURL, sourceURL, shareURL } from "./core.js?v=13";
+import { GitHub } from "./github.js?v=13";
+import { Preview } from "./preview.js?v=13";
 
 const $ = (id) => document.getElementById(id);
 const on = (id, ev, fn) => $(id).addEventListener(ev, fn);

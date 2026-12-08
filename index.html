@@ -8,13 +8,13 @@
     <meta name="color-scheme" content="light dark" />
     <title>Siteview</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./style.css?v=12" />
-    <script type="module" src="./app.js?v=12"></script>
-    <link rel="modulepreload" href="./core.js?v=12" />
-    <link rel="modulepreload" href="./github.js?v=12" />
-    <link rel="modulepreload" href="./preview.js?v=12" />
-    <link rel="modulepreload" href="./markdown.js?v=12" />
-    <link rel="modulepreload" href="./vendor/lexer.js?v=12" />
+    <link rel="stylesheet" href="./style.css?v=13" />
+    <script type="module" src="./app.js?v=13"></script>
+    <link rel="modulepreload" href="./core.js?v=13" />
+    <link rel="modulepreload" href="./github.js?v=13" />
+    <link rel="modulepreload" href="./preview.js?v=13" />
+    <link rel="modulepreload" href="./markdown.js?v=13" />
+    <link rel="modulepreload" href="./vendor/lexer.js?v=13" />
   </head>
   <body data-view="home">
     <svg hidden>
@@ -26,7 +26,7 @@
     </svg>
 
     <header class="bar">
-      <a class="brand" href="./" aria-label="Siteview home">
+      <a class="brand" href="./" aria-label="Siteview home" title="Siteview v13<!--commit-->">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18" /></svg>
         <span>siteview</span>
       </a>
@@ -91,6 +91,7 @@
         <p class="fine"><span id="trusted-count"></span> <button id="forget-trusted" class="text" type="button" hidden>Forget</button></p>
         <div class="actions">
           <a class="text" href="https://github.com/iamwrm/siteview#readme" target="_blank" rel="noreferrer">How it works</a>
+          <span id="app-version" class="fine">v13<!--commit--></span>
           <button class="primary" value="done">Done</button>
         </div>
       </form>

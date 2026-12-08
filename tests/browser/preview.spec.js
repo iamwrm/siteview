@@ -224,8 +224,8 @@ test("works under a GitHub Pages project subdirectory", async ({ page }) => {
   expect((await page.locator(".bar").boundingBox()).height).toBeLessThan(60);
   await expect(page.locator("#github-link")).toHaveAttribute("href", INDEX);
   expect((await page.locator("#source").boundingBox()).width).toBeGreaterThan(300);
-  expect(await page.locator('link[rel="stylesheet"]').getAttribute("href")).toBe("./style.css?v=12");
-  expect(await page.locator('script[type="module"]').getAttribute("src")).toBe("./app.js?v=12");
+  expect(await page.locator('link[rel="stylesheet"]').getAttribute("href")).toBe("./style.css?v=13");
+  expect(await page.locator('script[type="module"]').getAttribute("src")).toBe("./app.js?v=13");
   const dims = await page.locator("#frame-host iframe").evaluate((f) => {
     const r = f.getBoundingClientRect();
     return { height: r.height, bottom: r.bottom, viewport: innerHeight, pageHeight: document.documentElement.scrollHeight };

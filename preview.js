@@ -1,6 +1,6 @@
-import { init, parse } from "./vendor/lexer.js?v=12";
-import { virtualURL, localPath, applyEdits } from "./core.js?v=12";
-import { renderMarkdown, MARKDOWN_STYLE } from "./markdown.js?v=12";
+import { init, parse } from "./vendor/lexer.js?v=13";
+import { virtualURL, localPath, applyEdits } from "./core.js?v=13";
+import { renderMarkdown, MARKDOWN_STYLE } from "./markdown.js?v=13";
 
 const DECODER = new TextDecoder();
 const text = (file) => DECODER.decode(file.bytes);
