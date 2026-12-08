@@ -316,15 +316,18 @@ function bridge(base) {
     const go = () => { prefetched.add(p); ready.then(() => port.postMessage({ kind: "prefetch", path: p })); };
     e.type === "mouseover" ? (hover = setTimeout(go, 65)) : go();
   };
-  document.addEventListener("mouseover", intent); document.addEventListener("pointerdown", intent);
-  document.addEventListener("click", async (e) => {
+  const onClick = async (e) => {
     const link = e.target.closest?.("a[href]"); if (!link || e.defaultPrevented) return;
     const href = link.getAttribute("href"); if (!href) return;
     if (href[0] === "#") { e.preventDefault(); let id = href.slice(1); try { id = decodeURIComponent(id); } catch {} (id ? document.getElementById(id) || document.getElementsByName(id)[0] : document.documentElement)?.scrollIntoView(); return; }
     const u = new URL(href, base); e.preventDefault();
     if (u.origin === baseOrigin) { await ready; port.postMessage({ kind: "navigate", path: decodeURIComponent(u.pathname.slice(1)), hash: u.hash }); }
     else if (/^https?:\/\//i.test(href) && link.target !== "_self") { await ready; port.postMessage({ kind: "open", url: u.href }); }
-  });
+  };
+  const bind = () => { document.addEventListener("mouseover", intent); document.addEventListener("pointerdown", intent); document.addEventListener("click", onClick); };
+  bind();
+  const nativeOpen = document.open.bind(document);
+  document.open = (...a) => { const r = nativeOpen(...a); bind(); return r; };
 }
 
 export class Preview {

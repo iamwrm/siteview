@@ -33,6 +33,7 @@ const files = {
   "typst/demo.typ": `#set heading(numbering: "1.1")\n#context if target() == "html" { html.elem("script", attrs: (src: "copy.js", defer: "")) }\n= Typst Demo\n#outline(title: [Contents])\n#include "part.typ"\n\`\`\`python\nprint("hi")\n\`\`\``,
   "typst/part.typ": "== Included Section\n\nHello from included Typst.",
   "typst/copy.js": `document.body.dataset.typstScript = "loaded";`,
+  "site/rewrite.html": `<!doctype html><button id="unlock" type="button">Unlock</button><script>document.getElementById("unlock").onclick=()=>{document.open();document.write('<!doctype html><h2 id="loc-1"><a class="heading-link" href="#loc-1">Decrypted Title</a></h2>');document.close();};<\/script>`,
 };
 
 async function mockGitHub(page, options = {}) {
@@ -227,8 +228,8 @@ test("works under a GitHub Pages project subdirectory", async ({ page }) => {
   expect((await page.locator(".bar").boundingBox()).height).toBeLessThan(60);
   await expect(page.locator("#github-link")).toHaveAttribute("href", INDEX);
   expect((await page.locator("#source").boundingBox()).width).toBeGreaterThan(300);
-  expect(await page.locator('link[rel="stylesheet"]').getAttribute("href")).toBe("./style.css?v=15");
-  expect(await page.locator('script[type="module"]').getAttribute("src")).toBe("./app.js?v=15");
+  expect(await page.locator('link[rel="stylesheet"]').getAttribute("href")).toBe("./style.css?v=16");
+  expect(await page.locator('script[type="module"]').getAttribute("src")).toBe("./app.js?v=16");
   const dims = await page.locator("#frame-host iframe").evaluate((f) => {
     const r = f.getBoundingClientRect();
     return { height: r.height, bottom: r.bottom, viewport: innerHeight, pageHeight: document.documentElement.scrollHeight };
@@ -405,6 +406,17 @@ test("typst files compile to HTML on demand with relative includes and scripts",
   await expect(frame.locator("body")).toContainText("Hello from included Typst.");
   await expect(frame.locator('pre code[data-lang="python"]')).toContainText('print("hi")');
   await expect(frame.locator("body")).toHaveAttribute("data-typst-script", "loaded");
+});
+
+test("hash anchor clicks stay in place after document.open/write self-decryption", async ({ page }) => {
+  await mockGitHub(page);
+  await start(page, "", "https://github.com/alice/private/blob/main/site/rewrite.html");
+  const frame = frameOf(page);
+  await frame.locator("#unlock").click();
+  await expect(frame.locator("h2#loc-1")).toHaveText("Decrypted Title");
+  await frame.locator("a.heading-link").click();
+  await expect(frame.locator("h2#loc-1")).toHaveText("Decrypted Title");
+  await expect(frame.locator("#unlock")).toHaveCount(0);
 });
 
 test("keyboard: slash focuses the URL field and Escape cancels loading", async ({ page }) => {

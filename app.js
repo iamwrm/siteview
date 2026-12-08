@@ -1,4 +1,4 @@
-import { parseGitHubURL, sourceURL, shareURL, GitHub, Preview } from "./engine.js?v=15";
+import { parseGitHubURL, sourceURL, shareURL, GitHub, Preview } from "./engine.js?v=16";
 
 const $ = (id) => document.getElementById(id), on = (id, ev, fn) => $(id).addEventListener(ev, fn);
 const K = { token: "siteview:token", trusted: "siteview:trusted", trustAll: "siteview:trust-all", recent: "siteview:recent" };
