@@ -8,15 +8,16 @@
     <meta name="color-scheme" content="light dark" />
     <title>Siteview</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./style.css?v=13" />
-    <script type="module" src="./app.js?v=13"></script>
-    <link rel="modulepreload" href="./core.js?v=13" />
-    <link rel="modulepreload" href="./github.js?v=13" />
-    <link rel="modulepreload" href="./preview.js?v=13" />
-    <link rel="modulepreload" href="./markdown.js?v=13" />
-    <link rel="modulepreload" href="./vendor/lexer.js?v=13" />
+    <link rel="stylesheet" href="./style.css?v=14" />
+    <script type="module" src="./app.js?v=14"></script>
+    <link rel="modulepreload" href="./core.js?v=14" />
+    <link rel="modulepreload" href="./github.js?v=14" />
+    <link rel="modulepreload" href="./preview.js?v=14" />
+    <link rel="modulepreload" href="./markdown.js?v=14" />
+    <link rel="modulepreload" href="./vendor/lexer.js?v=14" />
   </head>
   <body data-view="home">
+    <script>try{if(location.hash.startsWith("#url=")&&(localStorage.getItem("siteview:trust-all")==="true"||localStorage.getItem("siteview:trusted")))document.body.dataset.view="preview";}catch{}</script>
     <svg hidden>
       <symbol id="i-reload" viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3" /></symbol>
       <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1-1a3 3 0 0 1 4.2 4.2l-1 1M9 11.5l-1 1a3 3 0 0 1-4.2-4.2l1-1" /></symbol>
@@ -26,7 +27,7 @@
     </svg>
 
     <header class="bar">
-      <a class="brand" href="./" aria-label="Siteview home" title="Siteview v13<!--commit-->">
+      <a class="brand" href="./" aria-label="Siteview home" title="Siteview v14<!--commit-->">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18" /></svg>
         <span>siteview</span>
       </a>
@@ -91,7 +92,7 @@
         <p class="fine"><span id="trusted-count"></span> <button id="forget-trusted" class="text" type="button" hidden>Forget</button></p>
         <div class="actions">
           <a class="text" href="https://github.com/iamwrm/siteview#readme" target="_blank" rel="noreferrer">How it works</a>
-          <span id="app-version" class="fine">v13<!--commit--></span>
+          <span id="app-version" class="fine">v14<!--commit--></span>
           <button class="primary" value="done">Done</button>
         </div>
       </form>

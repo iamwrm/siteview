@@ -1,6 +1,6 @@
-import { parseGitHubURL, sourceURL, shareURL } from "./core.js?v=13";
-import { GitHub } from "./github.js?v=13";
-import { Preview } from "./preview.js?v=13";
+import { parseGitHubURL, sourceURL, shareURL } from "./core.js?v=14";
+import { GitHub } from "./github.js?v=14";
+import { Preview } from "./preview.js?v=14";
 
 const $ = (id) => document.getElementById(id);
 const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
@@ -199,12 +199,13 @@ async function render(path) {
 
 async function start(source, ref = $("ref").value) {
   let input;
-  try { input = parseGitHubURL(source, ref); } catch (err) { return status(err.message, true); }
-  if (!(await trust(input))) return;
+  try { input = parseGitHubURL(source, ref); } catch (err) { view("home"); return status(err.message, true); }
+  if (!(await trust(input))) { view("home"); return; }
   close();
   const controller = new AbortController();
   const github = new GitHub($("token").value, controller.signal);
   const active = (session = { github, controller });
+  view("preview");
   busy(true);
   status("");
   try {
@@ -213,6 +214,7 @@ async function start(source, ref = $("ref").value) {
     if (await render(active.target.path)) addRecent(active.target);
   } catch (err) {
     if (session !== active) return;
+    view("home");
     if (err.name !== "AbortError" && (err.status === 401 || err.status === 403 || (err.status === 404 && !active.github.token)))
       openSettings(true);
     status(err.name === "AbortError" ? "Loading canceled." : err.message, err.name !== "AbortError");
