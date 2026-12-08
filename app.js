@@ -205,7 +205,7 @@ async function start(source, ref = $("ref").value) {
   const controller = new AbortController();
   const github = new GitHub($("token").value, controller.signal);
   const active = (session = { github, controller });
-  view("preview");
+  view("loading");
   busy(true);
   status("");
   try {
