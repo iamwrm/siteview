@@ -3,15 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseGitHubURL, chooseRef, sourceURL, shareURL, localPath, virtualURL, mime, applyEdits } from "../core.js";
-import { GitHub } from "../github.js";
+import { parseGitHubURL, chooseRef, sourceURL, shareURL, localPath, virtualURL, mime, applyEdits, GitHub } from "../engine.js";
 
 const SHA = "a".repeat(40);
 const resolvedApi = (token = "") => Object.assign(new GitHub(token), { target: { sha: SHA }, root: "/repos/a/b" });
 
 test("all runtime assets use one cache-busting version", async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const sources = await Promise.all(["index.html", "app.js", "preview.js", "github.js"].map((n) => readFile(join(root, n), "utf8")));
+  const sources = await Promise.all(["index.html", "app.js"].map((n) => readFile(join(root, n), "utf8")));
   const versions = new Set(sources.flatMap((s) => [...s.matchAll(/[?&]v=(\d+)/g)].map((m) => m[1])));
   assert.equal(versions.size, 1, "asset version queries must match");
   assert.ok([...versions][0]);

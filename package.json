@@ -7,10 +7,9 @@
     "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
     "test": "node --test tests/core.test.js tests/markdown.test.js",
     "test:browser": "playwright test",
-    "check": "node --check app.js && node --check github.js && node --check preview.js && node --check core.js"
+    "check": "node --check app.js && node --check engine.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.58.2",
-    "es-module-lexer": "2.0.0"
+    "@playwright/test": "1.58.2"
   }
 }

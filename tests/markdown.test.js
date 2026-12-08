@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderMarkdown } from "../markdown.js";
-import { mime } from "../core.js";
+import { renderMarkdown, mime } from "../engine.js";
 
 test("markdown renders common blocks and escapes repository HTML", () => {
   const { html, title } = renderMarkdown(`# Hello *world*
